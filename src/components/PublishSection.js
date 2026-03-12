@@ -141,10 +141,16 @@ class PublishSection {
     const payloadInput = this.container.querySelector('#publish-payload');
     const formatRadio = this.container.querySelector('input[name="publish-format"]:checked');
     const errorEl = this.container.querySelector('#publish-error');
-    
+
     const topic = topicInput.value.trim();
-    const payload = payloadInput.value;
+    let payload = payloadInput.value;
     const format = formatRadio ? formatRadio.value : PUBLISH_FORMATS.JSON;
+
+    // Clean HEX input: remove all spaces
+    if (format === PUBLISH_FORMATS.HEX) {
+      payload = removeSpaces(payload);
+      payloadInput.value = payload;
+    }
     
     // Clear previous error
     errorEl.textContent = '';
@@ -167,7 +173,7 @@ class PublishSection {
     let validation;
     let buffer;
     let byteCount = null;
-    
+
     if (format === PUBLISH_FORMATS.JSON) {
       // Validate JSON
       validation = validateJsonPayload(payload);
@@ -190,9 +196,8 @@ class PublishSection {
         return;
       }
       
-      const cleanHex = removeSpaces(payload);
-      byteCount = getByteCount(cleanHex);
-      buffer = hexToBuffer(cleanHex);
+      byteCount = getByteCount(payload);
+      buffer = hexToBuffer(payload);
     } else {
       // RAW format - plain text, no validation needed
       buffer = new TextEncoder().encode(payload);

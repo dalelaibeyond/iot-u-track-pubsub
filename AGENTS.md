@@ -16,7 +16,7 @@ npm run preview
 npm install
 ```
 
-**Note:** No test or lint commands are currently configured. Tests should be run manually if added.
+**Note:** No test or lint commands configured. Add manually if needed.
 
 ---
 
@@ -70,17 +70,17 @@ class Store {
     this.state = { /* state data */ };
     this.subscribers = [];
   }
-  
+
   setXxx(value) {
     this.state.xxx = value;
     this._notifySubscribers();
   }
-  
+
   subscribe(callback) {
     this.subscribers.push(callback);
     return () => { /* unsubscribe */ };
   }
-  
+
   _notifySubscribers() {
     const state = this.getState();
     this.subscribers.forEach(cb => cb(state));
@@ -99,17 +99,17 @@ class Component {
     this.unsubscribe = null;
     this.init();
   }
-  
+
   init() {
     this.render();
     this.bindEvents();
     this.unsubscribe = store.subscribe(state => this.updateUI(state));
   }
-  
+
   render() { /* Create DOM elements */ }
   bindEvents() { /* Attach event listeners */ }
   updateUI(state) { /* Update based on state changes */ }
-  
+
   destroy() {
     if (this.unsubscribe) this.unsubscribe();
   }
